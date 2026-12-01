@@ -39,7 +39,9 @@ export interface Exercise {
   primaryMuscles: string[];
   secondaryMuscles: string[];
   instructions: string[];
-  images: string[]; // URLs absolutas
+  images: string[]; // URLs absolutas (tamaño completo, para el detalle)
+  /** Miniatura ligera (~3 KB) servida desde la propia app, para listas. */
+  thumb?: string;
   custom: boolean;
   photo?: Blob;
   /** Texto normalizado para búsqueda (sin tildes, minúsculas). */
@@ -68,6 +70,7 @@ function fromRaw(e: RawExercise): Exercise {
     secondaryMuscles: e.secondaryMuscles,
     instructions: es?.instructions ?? e.instructions,
     images: e.images.map((p) => IMAGE_BASE + p),
+    thumb: e.images.length ? `${import.meta.env.BASE_URL}thumbs/${e.id}.webp` : undefined,
     custom: false,
     search: normalize(`${name} ${e.name}`),
   };
@@ -97,7 +100,7 @@ function fromCustom(c: CustomExercise): Exercise {
 // El JSON (~850 KB) se carga una sola vez y en un fragmento aparte,
 // para que la app arranque rápido.
 let basePromise: Promise<Exercise[]> | null = null;
-function loadBase(): Promise<Exercise[]> {
+export function loadBase(): Promise<Exercise[]> {
   basePromise ??= import('../../data/exercises.json').then((m) =>
     (m.default as RawExercise[])
       .map(fromRaw)

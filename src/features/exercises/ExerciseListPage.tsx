@@ -122,7 +122,7 @@ export default function ExerciseListPage({ onPick, title }: { onPick?: (e: Exerc
         {filtered.slice(0, visible).map((e) => {
           const row = (
             <>
-              <ExerciseImage exercise={e} className="h-16 w-16 shrink-0 rounded-xl" />
+              <ExerciseImage thumb exercise={e} className="h-16 w-16 shrink-0 rounded-xl" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{e.name}</p>
                 <p className="truncate text-sm text-muted">

@@ -66,7 +66,7 @@ export default function RoutineItemCard({
         <DragHandle {...attributes} {...listeners} />
         <button onClick={onToggle} className="flex min-w-0 flex-1 items-center gap-3 text-left">
           {exercise ? (
-            <ExerciseImage exercise={exercise} className="h-12 w-12 shrink-0 rounded-lg" />
+            <ExerciseImage thumb exercise={exercise} className="h-12 w-12 shrink-0 rounded-lg" />
           ) : (
             <div className="h-12 w-12 shrink-0 rounded-lg bg-surface-2" />
           )}

@@ -21,14 +21,20 @@ export function useObjectUrl(blob: Blob | undefined): string | undefined {
 export function ExerciseImage({
   exercise,
   index = 0,
+  thumb = false,
   className = '',
 }: {
   exercise: Exercise;
   index?: number;
+  /** Usa la miniatura ligera (listas). Si falla, cae a la imagen grande. */
+  thumb?: boolean;
   className?: string;
 }) {
   const photoUrl = useObjectUrl(exercise.photo);
-  const src = photoUrl ?? exercise.images[index];
+  const [thumbFailed, setThumbFailed] = useState(false);
+  useEffect(() => setThumbFailed(false), [exercise.id]);
+  const useThumb = thumb && !photoUrl && !!exercise.thumb && !thumbFailed;
+  const src = photoUrl ?? (useThumb ? exercise.thumb : exercise.images[index]);
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
 
@@ -46,7 +52,7 @@ export function ExerciseImage({
       loading="lazy"
       decoding="async"
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      onError={() => (useThumb ? setThumbFailed(true) : setFailed(true))}
       className={`bg-surface-2 object-cover ${className}`}
     />
   );

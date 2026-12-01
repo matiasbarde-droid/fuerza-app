@@ -177,7 +177,7 @@ export default function WorkoutSession({ session }: { session: ActiveSession }) 
         <div className="space-y-4 px-4">
           {/* Ejercicio actual */}
           <div className="flex items-center gap-3">
-            {info ? <ExerciseImage exercise={info} className="h-16 w-16 shrink-0 rounded-xl" /> : <div className="h-16 w-16 rounded-xl bg-surface-2" />}
+            {info ? <ExerciseImage thumb exercise={info} className="h-16 w-16 shrink-0 rounded-xl" /> : <div className="h-16 w-16 rounded-xl bg-surface-2" />}
             <div className="min-w-0 flex-1">
               <p className="text-lg font-bold leading-tight">{info?.name ?? '…'}</p>
               <p className="text-sm text-muted">

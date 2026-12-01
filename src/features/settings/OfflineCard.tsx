@@ -20,9 +20,12 @@ export default function OfflineCard() {
   const { mineUrls, allUrls } = useMemo(() => {
     const byId = new Map((all ?? []).map((e) => [e.id, e]));
     const ids = new Set((routines ?? []).flatMap((r) => r.days.flatMap((d) => d.items.map((i) => i.exerciseId))));
+    // Las miniaturas (rutas relativas) se pasan a URL absoluta para la caché.
+    const urlsOf = (e: { images: string[]; thumb?: string } | undefined) =>
+      e ? [...e.images, ...(e.thumb ? [new URL(e.thumb, location.href).href] : [])] : [];
     return {
-      mineUrls: [...ids].flatMap((id) => byId.get(id)?.images ?? []),
-      allUrls: (all ?? []).flatMap((e) => e.images),
+      mineUrls: [...ids].flatMap((id) => urlsOf(byId.get(id))),
+      allUrls: (all ?? []).flatMap(urlsOf),
     };
   }, [all, routines]);
 
@@ -99,7 +102,7 @@ export default function OfflineCard() {
                 Descargar imágenes de mis rutinas
               </Button>
               <Button variant="secondary" className="w-full" onClick={() => download(allUrls)} disabled={!allUrls.length}>
-                Descargar toda la biblioteca (~1.700, usa Wi-Fi)
+                Descargar toda la biblioteca (~100 MB, usa Wi-Fi)
               </Button>
               {cached && cached.all > 0 && (
                 <Button variant="ghost" className="w-full text-sm" onClick={clear}>

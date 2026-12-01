@@ -82,6 +82,15 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
+            // Miniaturas propias (public/thumbs): se guardan al verlas.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.includes('/thumbs/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: IMAGE_CACHE,
+              expiration: { maxEntries: 2500, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+          },
+          {
             // Imágenes de free-exercise-db: se guardan la primera vez que se ven.
             urlPattern: ({ url }) =>
               url.origin === 'https://raw.githubusercontent.com' && url.pathname.startsWith('/yuhonas/free-exercise-db/'),

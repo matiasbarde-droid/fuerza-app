@@ -31,7 +31,7 @@ export function ExerciseProgressListPage() {
                 to={`/progreso/ejercicios/${encodeURIComponent(t.exerciseId)}`}
                 className="flex items-center gap-3 rounded-2xl bg-surface p-2 active:bg-surface-2"
               >
-                {ex ? <ExerciseImage exercise={ex} className="h-12 w-12 shrink-0 rounded-lg" /> : <div className="h-12 w-12 rounded-lg bg-surface-2" />}
+                {ex ? <ExerciseImage thumb exercise={ex} className="h-12 w-12 shrink-0 rounded-lg" /> : <div className="h-12 w-12 rounded-lg bg-surface-2" />}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{ex?.name ?? t.exerciseId}</p>
                   <p className="text-sm text-muted">
