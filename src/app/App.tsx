@@ -1,5 +1,6 @@
-import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useState } from 'react';
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { DbProblem, ErrorBoundary, useDbStatus } from './DbGate';
 import BottomNav from './BottomNav';
 import UpdateBanner from './UpdateBanner';
 import ExerciseListPage from '../features/exercises/ExerciseListPage';
@@ -29,9 +30,38 @@ const BodyWeightPage = lazy(() => import('../features/progress/LogPages').then((
 const CardioPage = lazy(() => import('../features/progress/LogPages').then((m) => ({ default: m.CardioPage })));
 
 export default function App() {
+  const dbStatus = useDbStatus();
+  const [libraryOnly, setLibraryOnly] = useState(false);
+  const navigate = useNavigate();
+
+  // Si el almacenamiento local no funciona, se explica en vez de mostrar pantallas vacías.
+  if (dbStatus.state === 'problem' && !libraryOnly) {
+    return (
+      <>
+        <DbProblem
+          reason={dbStatus.reason}
+          onContinue={() => {
+            setLibraryOnly(true);
+            navigate('/ejercicios', { replace: true });
+          }}
+        />
+        <UpdateBanner />
+      </>
+    );
+  }
+
   return (
     <div className="mx-auto flex h-full max-w-xl flex-col">
+      {libraryOnly && (
+        <button
+          onClick={() => setLibraryOnly(false)}
+          className="bg-danger/15 px-4 py-2 text-left text-sm text-danger"
+        >
+          Almacenamiento no disponible: solo funciona la biblioteca. Toca para ver cómo solucionarlo.
+        </button>
+      )}
       <main className="flex-1 overflow-y-auto pb-24">
+        <ErrorBoundary>
         <Suspense fallback={<p className="p-4 text-muted">Cargando…</p>}>
           <Routes>
             <Route path="/" element={<Navigate to="/entrenar" replace />} />
@@ -62,6 +92,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/entrenar" replace />} />
           </Routes>
         </Suspense>
+        </ErrorBoundary>
       </main>
       <BottomNav />
       <UpdateBanner />

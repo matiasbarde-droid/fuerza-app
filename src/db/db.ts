@@ -184,6 +184,22 @@ class FuerzaDB extends Dexie {
 
 export const db = new FuerzaDB();
 
+/**
+ * Otra pestaña/ventana de la app con una versión anterior impide actualizar la
+ * base: Dexie emite 'blocked' y la apertura queda en espera. Se registra para
+ * poder explicárselo al usuario (ver DbGate).
+ */
+export let dbBlocked = false;
+db.on('blocked', () => {
+  dbBlocked = true;
+});
+// Si OTRA pestaña necesita actualizar la base, esta se cierra y recarga para no bloquearla.
+db.on('versionchange', () => {
+  db.close();
+  location.reload();
+  return false;
+});
+
 /** Identificador único (crypto.randomUUID existe en contextos seguros y en localhost). */
 export function newId(prefix = ''): string {
   const uuid =

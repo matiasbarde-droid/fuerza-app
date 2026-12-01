@@ -122,9 +122,12 @@ export function useExercises(): Exercise[] | undefined {
   }, []);
   const custom = useLiveQuery(() => db.customExercises.orderBy('createdAt').reverse().toArray(), []);
 
+  // La biblioteca se muestra en cuanto carga la base; los ejercicios propios
+  // (de la base de datos local) se añaden cuando lleguen. Así la lista funciona
+  // aunque el almacenamiento local esté lento o falle.
   return useMemo(() => {
-    if (!base || !custom) return undefined;
-    return [...custom.map(fromCustom), ...base];
+    if (!base) return undefined;
+    return [...(custom ?? []).map(fromCustom), ...base];
   }, [base, custom]);
 }
 
