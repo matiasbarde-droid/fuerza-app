@@ -221,6 +221,7 @@ export default function RoutineEditorPage() {
                       onToggle={() => setExpanded((x) => (x === item.id ? null : item.id))}
                       onChange={(patch) => updateItem(item.id, patch)}
                       onRemove={() => removeItem(item.id)}
+                      onReplace={() => navigate(`/rutinas/${rid}/dia/${day.id}/reemplazar/${item.id}`)}
                     />
                   ))}
                 </ul>

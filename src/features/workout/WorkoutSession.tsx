@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ActiveExercise, ActiveSession } from '../../db/db';
 import { newId } from '../../db/db';
@@ -26,12 +27,14 @@ export default function WorkoutSession({ session }: { session: ActiveSession }) 
   const navigate = useNavigate();
   const now = useNow(1000);
   const wake = useWakeLock(true);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const ex = session.exercises.find((e) => e.id === session.currentExerciseId) ?? session.exercises[0];
   const set = ex?.sets.find((s) => s.id === session.currentSetId) ?? ex?.sets.find((s) => !s.done) ?? ex?.sets[0];
   const setIndex = ex && set ? ex.sets.indexOf(set) : -1;
   const info = ex ? exercises?.get(ex.exerciseId) : undefined;
   const unit = ex?.unit ?? settings.unit;
+  const editing = !!ex && editingId === ex.id;
 
   const totalSets = session.exercises.reduce((n, e) => n + e.sets.length, 0);
   const doneSets = session.exercises.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0);
@@ -251,10 +254,96 @@ export default function WorkoutSession({ session }: { session: ActiveSession }) 
             >
               − Serie
             </Button>
-            <Button variant="ghost" className="flex-1 min-h-10 text-sm text-danger" onClick={removeExercise}>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <Button
+              variant="secondary"
+              className={`min-h-11 text-sm ${editing ? 'ring-2 ring-accent' : ''}`}
+              onClick={() => setEditingId(editing ? null : ex.id)}
+              aria-expanded={editing}
+            >
+              <Icon name="edit" className="h-4 w-4" /> Editar
+            </Button>
+            <Button
+              variant="secondary"
+              className="min-h-11 text-sm"
+              onClick={() => navigate(`/entrenar/reemplazar/${ex.id}`)}
+            >
+              ⇄ Reemplazar
+            </Button>
+            <Button variant="danger" className="min-h-11 text-sm" onClick={removeExercise}>
               Quitar
             </Button>
           </div>
+
+          {/* Edición del ejercicio solo para esta sesión */}
+          {editing && (
+            <div className="space-y-4 rounded-2xl border border-line bg-surface p-4">
+              <p className="text-sm font-semibold">Ajustes de este ejercicio (solo hoy)</p>
+              <div className="grid grid-cols-2 gap-3">
+                <Stepper
+                  label="Reps mín."
+                  value={ex.repsMin}
+                  min={1}
+                  onStep={(d) =>
+                    editEx((e) => {
+                      e.repsMin = clamp(e.repsMin + d, 1, 999);
+                      e.repsMax = Math.max(e.repsMin, e.repsMax);
+                    })
+                  }
+                />
+                <Stepper
+                  label="Reps máx."
+                  value={ex.repsMax}
+                  min={1}
+                  onStep={(d) =>
+                    editEx((e) => {
+                      e.repsMax = clamp(e.repsMax + d, 1, 999);
+                      e.repsMin = Math.min(e.repsMin, e.repsMax);
+                    })
+                  }
+                />
+              </div>
+              <Stepper
+                label="Descanso"
+                value={ex.restSec}
+                step={15}
+                max={600}
+                format={formatRest}
+                onStep={(d) => editEx((e) => void (e.restSec = clamp(e.restSec + d, 0, 600)))}
+              />
+              <div>
+                <span className="mb-1 block text-xs font-semibold text-muted">Unidad</span>
+                <div className="flex gap-2">
+                  {([undefined, 'kg', 'lb'] as const).map((u) => (
+                    <button
+                      key={u ?? 'g'}
+                      onClick={() => editEx((e) => void (e.unit = u))}
+                      className={`h-10 rounded-full border px-3.5 text-sm font-medium ${
+                        ex.unit === u ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-surface-2'
+                      }`}
+                    >
+                      {u ?? `Global (${settings.unit})`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <label className="block">
+                <span className="mb-1 block text-xs font-semibold text-muted">Notas</span>
+                <textarea
+                  key={ex.id}
+                  defaultValue={ex.notes}
+                  onBlur={(e) => e.target.value !== ex.notes && editEx((x) => void (x.notes = e.target.value.slice(0, 500)))}
+                  rows={2}
+                  placeholder="Ej. máquina ocupada, agarre neutro…"
+                  className="w-full rounded-xl bg-bg p-3 text-sm outline-none focus:ring-2 focus:ring-accent"
+                />
+              </label>
+              <p className="text-xs text-muted">
+                Para cambiarlo de forma permanente, edítalo en la rutina (pestaña Rutinas).
+              </p>
+            </div>
+          )}
 
           {/* Edición de la serie seleccionada */}
           <div className="space-y-4 rounded-2xl bg-surface p-4">
@@ -275,8 +364,12 @@ export default function WorkoutSession({ session }: { session: ActiveSession }) 
             />
           </div>
 
-          {/* Botón principal fijo abajo (zona del pulgar), sobre el temporizador si está activo. */}
-          <div className="sticky z-20 -mx-4 bg-bg/90 px-4 py-2 backdrop-blur" style={{ bottom: resting ? 160 : 64 }}>
+          {/* Botón principal fijo abajo (zona del pulgar), sobre el temporizador si está activo.
+              Mientras se edita el ejercicio deja de ser fijo para no tapar los controles. */}
+          <div
+            className={`z-20 -mx-4 bg-bg/90 px-4 py-2 backdrop-blur ${editing ? '' : 'sticky'}`}
+            style={editing ? undefined : { bottom: resting ? 160 : 64 }}
+          >
             <button
               onClick={complete}
               className={`flex h-16 w-full items-center justify-center gap-3 rounded-2xl text-xl font-bold shadow-lg active:scale-[0.99] ${

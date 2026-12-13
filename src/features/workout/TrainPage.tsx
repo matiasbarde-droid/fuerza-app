@@ -8,6 +8,7 @@ import { formatReps } from '../../components/fields';
 import { Button, Card, Chip, PageHeader } from '../../components/ui';
 import { useExerciseMap } from '../exercises/library';
 import WorkoutSession from './WorkoutSession';
+import { estimateSessionMinutes } from '../../domain/calories';
 import { usePrefetchImages } from '../../lib/offlineImages';
 
 /** Pestaña Entrenar: muestra la sesión en curso o permite empezar una. */
@@ -29,6 +30,9 @@ function StartWorkout() {
   // Al cargar, preselecciona el siguiente día de la rotación.
   useEffect(() => setDayId(suggestedDay), [suggestedDay]);
   const day = routine?.days.find((d) => d.id === dayId) ?? routine?.days[0];
+  const estMin = day
+    ? estimateSessionMinutes(day.items.map((i) => ({ ...i, isCardio: exercises?.get(i.exerciseId)?.category === 'cardio' })))
+    : 0;
   usePrefetchImages((day?.items ?? []).flatMap((i) => exercises?.get(i.exerciseId)?.images ?? []));
 
   async function start() {
@@ -83,6 +87,11 @@ function StartWorkout() {
                 {day.items.length === 0 && <li className="text-muted">Este día no tiene ejercicios.</li>}
               </ul>
             </Card>
+            {estMin > 0 && (
+              <p className="text-center text-sm text-muted">
+                Duración estimada: <b className="text-text">≈ {estMin} min</b> (con calentamiento y descansos)
+              </p>
+            )}
             <Button className="h-16 w-full text-xl" onClick={start} disabled={busy || !exercises || day.items.length === 0}>
               Empezar {day.name}
             </Button>

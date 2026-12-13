@@ -6,6 +6,7 @@ import { snapAllRoutineWeights } from '../../db/routines';
 import { useExerciseMap } from '../exercises/library';
 import BackupCard from './BackupCard';
 import OfflineCard from './OfflineCard';
+import ProfileCard from './ProfileCard';
 
 const RESTS = [60, 90, 120, 180];
 
@@ -17,6 +18,8 @@ export default function SettingsPage() {
     <>
       <PageHeader title="Ajustes" />
       <div className="space-y-4 px-4">
+        <ProfileCard />
+
         <Card>
           <h2 className="mb-1 font-semibold">Unidad de peso</h2>
           <p className="mb-3 text-sm text-muted">

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import { Chip, PageHeader } from '../../components/ui';
@@ -19,7 +19,11 @@ const MUSCLE_ORDER = [
  * Biblioteca de ejercicios. Con `onPick` funciona como selector (para
  * añadir ejercicios a una rutina) en lugar de abrir el detalle.
  */
-export default function ExerciseListPage({ onPick, title }: { onPick?: (e: Exercise) => void; title?: string } = {}) {
+export default function ExerciseListPage({
+  onPick,
+  title,
+  intro,
+}: { onPick?: (e: Exercise) => void; title?: string; intro?: ReactNode } = {}) {
   const all = useExercises();
   // Los filtros viven en la URL: al volver desde el detalle se conservan.
   const [params, setParams] = useSearchParams();
@@ -77,6 +81,7 @@ export default function ExerciseListPage({ onPick, title }: { onPick?: (e: Exerc
         }
       />
 
+      {intro}
       <div className="space-y-3 px-4 pb-3">
         <label className="flex h-12 items-center gap-2 rounded-xl bg-surface px-3">
           <Icon name="search" className="h-5 w-5 text-muted" />

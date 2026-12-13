@@ -7,10 +7,10 @@ import { useSettings } from '../../db/settings';
 import { estimate1RM } from '../../domain/progression';
 import { formatWeight } from '../../domain/units';
 import { Button, Card, PageHeader } from '../../components/ui';
-import { formatClock } from '../../lib/hooks';
+import SessionInsights from './SessionInsights';
 import { useExerciseMap } from '../exercises/library';
 
-/** Resumen al terminar: duración, series, volumen y mejores series. */
+/** Resumen al terminar: tiempo, esfuerzo, calorías, músculos trabajados y series. */
 export default function SummaryPage() {
   const { id } = useParams();
   const settings = useSettings();
@@ -30,8 +30,6 @@ export default function SummaryPage() {
   // Agrupa por ejercicio manteniendo el orden.
   const groups = new Map<string, SetLog[]>();
   for (const l of logs) groups.set(l.exerciseId, [...(groups.get(l.exerciseId) ?? []), l]);
-  const volume = logs.reduce((v, l) => v + l.weightKg * l.reps, 0);
-  const duration = ((session.endedAt ?? session.startedAt) - session.startedAt) / 1000;
 
   async function save() {
     setSaved(await saveWeightsToRoutine(session.id));
@@ -42,18 +40,9 @@ export default function SummaryPage() {
       <PageHeader title="¡Entrenamiento completado!" />
       <div className="space-y-4 px-4 pb-6">
         <p className="text-muted">{session.name}</p>
-        <div className="grid grid-cols-3 gap-2 text-center">
-          {[
-            ['Duración', formatClock(duration)],
-            ['Series', String(logs.length)],
-            ['Volumen', formatWeight(volume, settings.unit)],
-          ].map(([label, value]) => (
-            <Card key={label} className="px-2">
-              <p className="text-xs text-muted">{label}</p>
-              <p className="text-lg font-bold tabular-nums">{value}</p>
-            </Card>
-          ))}
-        </div>
+        <SessionInsights session={session} logs={logs} />
+
+        <h2 className="pt-2 font-semibold">Detalle por ejercicio</h2>
 
         {[...groups].map(([exId, sets]) => {
           const best = Math.max(...sets.map((s) => estimate1RM(s.weightKg, s.reps)));

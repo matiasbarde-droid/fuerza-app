@@ -6,6 +6,7 @@
  */
 import Dexie, { type Table } from 'dexie';
 import type { Unit } from '../domain/units';
+import type { Profile } from '../domain/calories';
 
 /** Ejercicio creado por el usuario (con foto opcional guardada como Blob). */
 export interface CustomExercise {
@@ -61,6 +62,10 @@ export interface Session {
   startedAt: number;
   endedAt?: number;
   notes?: string;
+  /** Esfuerzo percibido al terminar (1–10), para estimar calorías. */
+  rpe?: number;
+  /** Duración estimada antes de empezar (min). */
+  estimatedMin?: number;
 }
 
 /** Una fila por serie realizada: hace inmediatas las consultas de historial. */
@@ -96,6 +101,8 @@ export interface Settings {
   defaultRestSec: number;
   sound: boolean; // pitido al terminar el descanso
   vibration: boolean; // vibración al terminar el descanso
+  /** Datos personales opcionales para estimar calorías y % de grasa. Solo en el teléfono. */
+  profile?: Profile;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -154,6 +161,7 @@ export interface ActiveSession {
   /** Descanso en marcha: momento en que termina (ms) y duración total. */
   restEndsAt?: number;
   restTotalSec?: number;
+  estimatedMin?: number;
 }
 
 class FuerzaDB extends Dexie {

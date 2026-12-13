@@ -2,13 +2,14 @@ import { NavLink } from 'react-router-dom';
 import { PageHeader } from '../../components/ui';
 
 const TABS = [
-  { to: '/progreso', label: 'Historial', end: true },
+  { to: '/progreso', label: 'Semana', end: true },
+  { to: '/progreso/historial', label: 'Historial' },
   { to: '/progreso/ejercicios', label: 'Ejercicios' },
   { to: '/progreso/peso', label: 'Peso' },
   { to: '/progreso/cardio', label: 'Cardio' },
 ];
 
-/** Cabecera común de la pestaña Progreso con sus 4 secciones. */
+/** Cabecera común de la pestaña Progreso con sus secciones. */
 export default function ProgressTabs() {
   return (
     <>

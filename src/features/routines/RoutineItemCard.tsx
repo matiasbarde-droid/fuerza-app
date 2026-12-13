@@ -42,6 +42,7 @@ export default function RoutineItemCard({
   onToggle,
   onChange,
   onRemove,
+  onReplace,
 }: {
   item: RoutineItem;
   exercise: Exercise | undefined;
@@ -51,6 +52,7 @@ export default function RoutineItemCard({
   /** Cambio directo (objeto) o relativo al valor guardado (función). */
   onChange: (patch: Partial<RoutineItem> | ((it: RoutineItem) => void)) => void;
   onRemove: () => void;
+  onReplace: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
   const unit = item.unit ?? globalUnit;
@@ -151,9 +153,17 @@ export default function RoutineItemCard({
               className="w-full rounded-xl bg-bg p-3 text-sm outline-none focus:ring-2 focus:ring-accent"
             />
           </label>
-          <button onClick={onRemove} className="flex h-11 items-center gap-2 text-sm font-semibold text-danger">
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={onReplace}
+              className="flex h-11 items-center gap-2 rounded-xl bg-surface-2 px-4 text-sm font-semibold"
+            >
+              ⇄ Reemplazar
+            </button>
+            <button onClick={onRemove} className="flex h-11 items-center gap-2 text-sm font-semibold text-danger">
             <Icon name="trash" /> Quitar de la rutina
           </button>
+          </div>
         </div>
       )}
     </li>

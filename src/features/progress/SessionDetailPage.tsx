@@ -7,6 +7,7 @@ import { Icon } from '../../components/Icon';
 import { Button, Card, PageHeader } from '../../components/ui';
 import { formatClock } from '../../lib/hooks';
 import { useExerciseMap } from '../exercises/library';
+import SessionInsights from '../workout/SessionInsights';
 
 export default function SessionDetailPage() {
   const { id } = useParams();
@@ -25,7 +26,7 @@ export default function SessionDetailPage() {
   async function remove() {
     if (!confirm('¿Eliminar este entrenamiento del historial? No se puede deshacer.')) return;
     await deleteSession(session.id);
-    navigate('/progreso', { replace: true });
+    navigate('/progreso/historial', { replace: true });
   }
 
   return (
@@ -36,6 +37,8 @@ export default function SessionDetailPage() {
           {new Date(session.startedAt).toLocaleString('es-ES', { dateStyle: 'full', timeStyle: 'short' })} ·{' '}
           {formatClock(((session.endedAt ?? session.startedAt) - session.startedAt) / 1000)}
         </p>
+        <SessionInsights session={session} logs={logs} />
+        <h2 className="pt-2 font-semibold">Series</h2>
         {[...groups].map(([exId, sets]) => (
           <Card key={exId}>
             <Link to={`/progreso/ejercicios/${encodeURIComponent(exId)}`} className="font-semibold text-accent">

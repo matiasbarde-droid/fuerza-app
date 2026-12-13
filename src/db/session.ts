@@ -11,6 +11,8 @@ import {
 import { getSettings } from './settings';
 import { suggestNext } from '../domain/progression';
 import type { Unit } from '../domain/units';
+import { estimateSessionMinutes } from '../domain/calories';
+import { updateRoutine } from './routines';
 
 /** Datos del ejercicio que necesita la sugerencia de progresión. */
 export interface ExerciseInfo {
@@ -105,6 +107,9 @@ export async function startSessionFromDay(routine: Routine, dayId: string, infoO
     dayId,
     name: `${day.name} · ${routine.name}`,
     startedAt: Date.now(),
+    estimatedMin: estimateSessionMinutes(
+      day.items.map((i) => ({ ...i, isCardio: infoOf(i.exerciseId)?.category === 'cardio' })),
+    ),
     exercises,
     currentExerciseId: exercises[0]?.id,
     currentSetId: exercises[0]?.sets[0]?.id,
@@ -151,6 +156,63 @@ export async function addExerciseToSession(exerciseId: string, info: ExerciseInf
  * Marca/desmarca una serie. Al completarla arranca el descanso y selecciona
  * la siguiente serie pendiente (del mismo ejercicio o del siguiente).
  */
+/**
+ * Reemplaza un ejercicio de la sesión en curso por otro.
+ * - Si ya tenía series completadas, esas se conservan con el ejercicio
+ *   original y el nuevo se añade justo después con las series que faltaban.
+ * - Con `alsoInRoutine`, el cambio también se guarda en la rutina.
+ */
+export async function replaceSessionExercise(
+  sessionExerciseId: string,
+  newExerciseId: string,
+  info: ExerciseInfo | undefined,
+  alsoInRoutine: boolean,
+): Promise<void> {
+  const current = await db.activeSession.get('current');
+  const old = current?.exercises.find((e) => e.id === sessionExerciseId);
+  if (!current || !old) return;
+  const { unit } = await getSettings();
+  const doneCount = old.sets.filter((x) => x.done).length;
+  const ex = await buildExercise(
+    {
+      exerciseId: newExerciseId,
+      sets: Math.max(1, old.sets.length - doneCount),
+      repsMin: old.repsMin,
+      repsMax: old.repsMax,
+      weightKg: null,
+      restSec: old.restSec,
+      notes: old.notes,
+      unit: old.unit,
+      routineItemId: old.routineItemId,
+    },
+    unit,
+    info,
+  );
+  await updateSession((s) => {
+    const i = s.exercises.findIndex((e) => e.id === sessionExerciseId);
+    if (i < 0) return;
+    if (doneCount > 0) {
+      s.exercises[i].sets = s.exercises[i].sets.filter((x) => x.done);
+      s.exercises[i].routineItemId = undefined;
+      s.exercises.splice(i + 1, 0, ex);
+    } else {
+      s.exercises[i] = ex;
+    }
+    s.currentExerciseId = ex.id;
+    s.currentSetId = ex.sets[0]?.id;
+  });
+  if (alsoInRoutine && current.routineId && old.routineItemId) {
+    await updateRoutine(current.routineId, (r) => {
+      for (const d of r.days)
+        for (const it of d.items)
+          if (it.id === old.routineItemId) {
+            it.exerciseId = newExerciseId;
+            it.weightKg = null;
+          }
+    });
+  }
+}
+
 export async function toggleSetDone(exerciseId: string, setId: string): Promise<boolean> {
   let completed = false;
   await updateSession((s) => {
@@ -201,6 +263,7 @@ export async function finishSession(): Promise<string | undefined> {
       name: s.name,
       startedAt: s.startedAt,
       endedAt: now,
+      estimatedMin: s.estimatedMin,
     };
     const logs: SetLog[] = [];
     let order = 0;
@@ -255,4 +318,9 @@ export async function saveWeightsToRoutine(sessionId: string): Promise<number> {
     await db.routines.put(r);
   });
   return changed;
+}
+
+/** Guarda el esfuerzo percibido (1–10) de una sesión terminada. */
+export async function setSessionRpe(sessionId: string, rpe: number | undefined): Promise<void> {
+  await db.sessions.update(sessionId, { rpe });
 }

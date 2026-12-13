@@ -16,9 +16,11 @@ import SettingsPage from '../features/settings/SettingsPage';
 import TrainPage from '../features/workout/TrainPage';
 import SessionPickerPage from '../features/workout/SessionPickerPage';
 import SummaryPage from '../features/workout/SummaryPage';
+import { RoutineReplacePage, SessionReplacePage } from '../features/workout/ReplacePages';
 
 // Progreso (con la librería de gráficos) se carga solo al abrir esa pestaña.
 const HistoryPage = lazy(() => import('../features/progress/HistoryPage'));
+const WeeklyPage = lazy(() => import('../features/progress/WeeklyPage'));
 const SessionDetailPage = lazy(() => import('../features/progress/SessionDetailPage'));
 const ExerciseProgressListPage = lazy(() =>
   import('../features/progress/ExerciseProgressPages').then((m) => ({ default: m.ExerciseProgressListPage })),
@@ -67,6 +69,7 @@ export default function App() {
             <Route path="/" element={<Navigate to="/entrenar" replace />} />
             <Route path="/entrenar" element={<TrainPage />} />
             <Route path="/entrenar/agregar" element={<SessionPickerPage />} />
+            <Route path="/entrenar/reemplazar/:exId" element={<SessionReplacePage />} />
             <Route path="/entrenar/resumen/:id" element={<SummaryPage />} />
 
             <Route path="/rutinas" element={<RoutinesPage />} />
@@ -75,13 +78,15 @@ export default function App() {
             <Route path="/rutinas/cuestionario" element={<QuizPage />} />
             <Route path="/rutinas/:id" element={<RoutineEditorPage />} />
             <Route path="/rutinas/:id/dia/:dayId/agregar" element={<ExercisePickerPage />} />
+            <Route path="/rutinas/:id/dia/:dayId/reemplazar/:itemId" element={<RoutineReplacePage />} />
 
             <Route path="/ejercicios" element={<ExerciseListPage />} />
             <Route path="/ejercicios/nuevo" element={<CustomExerciseForm />} />
             <Route path="/ejercicios/:id/editar" element={<CustomExerciseForm />} />
             <Route path="/ejercicios/:id" element={<ExerciseDetailPage />} />
 
-            <Route path="/progreso" element={<HistoryPage />} />
+            <Route path="/progreso" element={<WeeklyPage />} />
+            <Route path="/progreso/historial" element={<HistoryPage />} />
             <Route path="/progreso/sesion/:id" element={<SessionDetailPage />} />
             <Route path="/progreso/ejercicios" element={<ExerciseProgressListPage />} />
             <Route path="/progreso/ejercicios/:id" element={<ExerciseProgressPage />} />
