@@ -3,6 +3,7 @@ import Dexie from 'dexie';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, newId, type Session, type SetLog } from './db';
 import { estimate1RM } from '../domain/progression';
+import type { MeasureKey, MeasureValues } from '../domain/measures';
 
 export interface SessionSummary {
   session: Session;
@@ -107,6 +108,38 @@ export async function addBodyWeight(kg: number, date: number): Promise<void> {
 
 export async function deleteBodyWeight(id: string): Promise<void> {
   await db.bodyweight.delete(id);
+}
+
+// ---------------- Medidas corporales ----------------
+
+export function useMeasurements() {
+  return useLiveQuery(() => db.measurements.orderBy('date').toArray(), []);
+}
+
+/** Guarda medidas (cm). Si ya hay un registro ese día, lo completa o corrige. */
+export async function addMeasurements(values: MeasureValues, date: number): Promise<void> {
+  await db.transaction('rw', db.measurements, async () => {
+    const start = new Date(date);
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 1);
+    const same = await db.measurements.where('date').between(start.getTime(), end.getTime(), true, false).first();
+    await db.measurements.put(
+      same ? { ...same, values: { ...same.values, ...values } } : { id: newId(), date, values },
+    );
+  });
+}
+
+/** Borra una sola medida de un día; si era la única, borra el registro. */
+export async function deleteMeasure(id: string, key: MeasureKey): Promise<void> {
+  await db.transaction('rw', db.measurements, async () => {
+    const m = await db.measurements.get(id);
+    if (!m) return;
+    const values = { ...m.values };
+    delete values[key];
+    if (Object.keys(values).length === 0) await db.measurements.delete(id);
+    else await db.measurements.put({ ...m, values });
+  });
 }
 
 // ---------------- Cardio ----------------

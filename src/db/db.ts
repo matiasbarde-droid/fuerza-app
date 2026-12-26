@@ -7,6 +7,7 @@
 import Dexie, { type Table } from 'dexie';
 import type { Unit } from '../domain/units';
 import type { Profile } from '../domain/calories';
+import { splitLegacyProfile, type Measurement } from '../domain/measures';
 
 /** Ejercicio creado por el usuario (con foto opcional guardada como Blob). */
 export interface CustomExercise {
@@ -170,6 +171,7 @@ class FuerzaDB extends Dexie {
   sessions!: Table<Session, string>;
   setLogs!: Table<SetLog, string>;
   bodyweight!: Table<BodyWeight, string>;
+  measurements!: Table<Measurement, string>;
   cardio!: Table<Cardio, string>;
   settings!: Table<Settings, string>;
   activeSession!: Table<ActiveSession, string>;
@@ -187,6 +189,14 @@ class FuerzaDB extends Dexie {
     });
     // v2: sesión en curso (fase 3).
     this.version(2).stores({ activeSession: 'key' });
+    // v3: medidas corporales con fecha. Las que estaban en el perfil pasan a ser el primer registro.
+    this.version(3).stores({ measurements: 'id, date' }).upgrade(async (tx) => {
+      const settings = (await tx.table('settings').get('app')) as Settings | undefined;
+      const { profile, values } = splitLegacyProfile(settings?.profile);
+      if (!settings || Object.keys(values).length === 0) return;
+      await tx.table('measurements').put({ id: newId(), date: Date.now(), values });
+      await tx.table('settings').put({ ...settings, profile });
+    });
   }
 }
 

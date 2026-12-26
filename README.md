@@ -13,7 +13,7 @@ Recharts · dnd-kit · vite-plugin-pwa (Workbox)
 | **Entrenar** | Sesión en vivo: series, peso/reps sobre la marcha, temporizador de descanso con vibración y sonido, "última vez", sugerencia de doble progresión, pantalla siempre encendida |
 | **Rutinas** | Cuestionario inicial, 6 planes basados en evidencia, editor con días, drag & drop y unidad kg/lb por ejercicio |
 | **Ejercicios** | ~870 ejercicios de free-exercise-db con imágenes, filtros y traducción; ejercicios propios con foto |
-| **Progreso** | Historial, gráficos por ejercicio (1RM estimado, peso máximo, volumen), peso corporal y cardio |
+| **Progreso** | Diario semanal, historial, gráficos por ejercicio (1RM estimado, peso máximo, volumen), cuerpo (peso, medidas en cm y % de grasa estimado, con guía ilustrada para medirse) y cardio |
 | **Ajustes** | Unidad, descanso, avisos, uso sin conexión y respaldo JSON |
 
 ## Estado

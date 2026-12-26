@@ -17,7 +17,7 @@ const E = (cx: number, cy: number, rx: number, ry: number): Shape => ({ el: 'ell
 const R = (x: number, y: number, w: number, h: number, r: number): Shape => ({ el: 'rect', x, y, w, h, r });
 
 /** Silueta base (mitad izquierda), común a frente y espalda. */
-const SILHOUETTE: Shape[] = [
+export const SILHOUETTE: Shape[] = [
   P('M60,34 L48,35 Q40,37 38,46 L40,70 Q41,92 44,108 L60,112 Z'), // tronco
   R(26, 40, 12, 38, 6), // brazo
   R(21, 76, 11, 36, 5), // antebrazo
@@ -29,7 +29,7 @@ const SILHOUETTE: Shape[] = [
 ];
 
 /** Músculos (mitad izquierda) por vista. Las claves son las de free-exercise-db. */
-const FRONT: [muscle: string, shape: Shape][] = [
+export const FRONT: [muscle: string, shape: Shape][] = [
   ['traps', P('M55,30 L46,36 L56,37 Z')],
   ['shoulders', E(37, 45, 8, 8)],
   ['chest', P('M59,39 L47,39 Q41,41 41,49 Q42,58 50,61 L59,60 Z')],
@@ -57,7 +57,7 @@ const BACK: [muscle: string, shape: Shape][] = [
   ['calves', E(50, 195, 6.5, 15)],
 ];
 
-function renderShape(s: Shape, props: Record<string, string | number>, key?: string | number) {
+export function renderShape(s: Shape, props: Record<string, string | number>, key?: string | number) {
   if (s.el === 'path') return <path key={key} d={s.d} {...props} />;
   if (s.el === 'ellipse') return <ellipse key={key} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} {...props} />;
   return <rect key={key} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.r} {...props} />;

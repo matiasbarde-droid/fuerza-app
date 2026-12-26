@@ -1,13 +1,15 @@
 /**
- * Perfil opcional (sexo, edad, altura, peso, medidas) para estimar calorías
+ * Perfil opcional (sexo, edad, altura, peso) para estimar calorías
  * y % de grasa. Todo se queda en el teléfono.
  */
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Card, Chip } from '../../components/ui';
 import { parseDecimal } from '../../components/fields';
 import { updateSettings, useSettings } from '../../db/settings';
-import { addBodyWeight, useBodyWeights } from '../../db/history';
-import { ageFrom, navyBodyFat, restingKcalPerDay, type Profile } from '../../domain/calories';
+import { addBodyWeight, useBodyWeights, useMeasurements } from '../../db/history';
+import { ageFrom, restingKcalPerDay, type Profile } from '../../domain/calories';
+import { currentBodyFat } from '../../domain/measures';
 import { displayToKg, formatWeight, kgToDisplay } from '../../domain/units';
 
 /** Campo numérico que guarda al salir (o con Enter). */
@@ -47,6 +49,7 @@ function NumField({
 export default function ProfileCard() {
   const settings = useSettings();
   const weights = useBodyWeights();
+  const measurements = useMeasurements();
   const p: Profile = settings.profile ?? {};
   const lastKg = weights?.at(-1)?.kg;
   const unit = settings.unit;
@@ -54,7 +57,7 @@ export default function ProfileCard() {
   const save = (patch: Partial<Profile>) => updateSettings({ profile: { ...p, ...patch } });
   const inRange = (v: number | undefined, min: number, max: number) => (v != null && v >= min && v <= max ? v : undefined);
 
-  const bf = navyBodyFat(p);
+  const bf = currentBodyFat(p, measurements ?? []);
   const rmr = restingKcalPerDay(p, lastKg);
   const age = ageFrom(p.birthYear);
   const thisYear = new Date().getFullYear();
@@ -86,25 +89,22 @@ export default function ProfileCard() {
           value={lastKg != null ? kgToDisplay(lastKg, unit) : undefined}
           unit={unit}
           placeholder="80"
-          hint="Se guarda en Progreso → Peso"
+          hint="Se guarda en Progreso → Cuerpo"
           onSave={(v) => {
             if (v && v > 20 && v < 700) void addBodyWeight(displayToKg(v, unit), Date.now());
           }}
         />
       </div>
 
-      <details className="mt-4">
-        <summary className="cursor-pointer text-sm font-semibold">Medidas (opcional, para el % de grasa)</summary>
+      <Link to="/progreso/cuerpo" className="mt-4 flex min-h-12 items-center justify-between rounded-xl bg-surface-2 px-4 text-sm font-semibold">
+        Registrar medidas del cuerpo
+        <span aria-hidden="true" className="text-accent">→</span>
+      </Link>
+      {bf == null && (
         <p className="mt-2 text-xs text-muted">
-          Con cinta métrica, sin apretar. Cintura: a la altura del ombligo. Cuello: justo bajo la nuez. Cadera (solo
-          mujeres): en la parte más ancha.
+          Para el % de grasa hacen falta sexo, altura, cintura y cuello (y cadera, en mujeres).
         </p>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          <NumField label="Cintura" value={p.waistCm} unit="cm" onSave={(v) => save({ waistCm: inRange(v, 40, 200) })} />
-          <NumField label="Cuello" value={p.neckCm} unit="cm" onSave={(v) => save({ neckCm: inRange(v, 20, 70) })} />
-          <NumField label="Cadera" value={p.hipCm} unit="cm" onSave={(v) => save({ hipCm: inRange(v, 50, 200) })} />
-        </div>
-      </details>
+      )}
 
       {(bf != null || rmr != null) && (
         <div className="mt-4 grid grid-cols-2 gap-2 text-center">

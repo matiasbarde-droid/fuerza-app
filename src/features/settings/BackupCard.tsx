@@ -34,7 +34,7 @@ export default function BackupCard() {
       const when = exportedAt ? new Date(exportedAt).toLocaleString('es-ES') : 'fecha desconocida';
       const ok = confirm(
         `Respaldo del ${when}: ${data.routines.length} rutinas, ${data.sessions.length} entrenamientos, ` +
-          `${data.bodyweight.length} registros de peso y ${data.cardio.length} de cardio.\n\n` +
+          `${data.bodyweight.length} registros de peso, ${data.measurements.length} de medidas y ${data.cardio.length} de cardio.\n\n` +
           'Esto REEMPLAZARÁ todos los datos actuales de la app. ¿Continuar?',
       );
       if (!ok) return;

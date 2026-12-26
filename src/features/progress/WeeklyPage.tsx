@@ -161,7 +161,7 @@ export default function WeeklyPage() {
                         {formatWeight(Math.abs(data.weightNow - data.weightPrev), unit)} vs. anterior
                       </span>
                     ) : (
-                      <Link to="/progreso/peso" className="text-xs text-accent">Registrar peso</Link>
+                      <Link to="/progreso/cuerpo" className="text-xs text-accent">Registrar peso</Link>
                     )
                   }
                 />

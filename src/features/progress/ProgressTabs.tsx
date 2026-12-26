@@ -5,7 +5,7 @@ const TABS = [
   { to: '/progreso', label: 'Semana', end: true },
   { to: '/progreso/historial', label: 'Historial' },
   { to: '/progreso/ejercicios', label: 'Ejercicios' },
-  { to: '/progreso/peso', label: 'Peso' },
+  { to: '/progreso/cuerpo', label: 'Cuerpo' },
   { to: '/progreso/cardio', label: 'Cardio' },
 ];
 

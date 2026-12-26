@@ -2,13 +2,14 @@
  * Respaldo: exportar e importar TODOS los datos en un archivo JSON.
  * Las fotos de ejercicios propios van incluidas en base64.
  */
-import { db, DEFAULT_SETTINGS, type CustomExercise } from './db';
+import { splitLegacyProfile } from '../domain/measures';
+import { db, DEFAULT_SETTINGS, newId, type CustomExercise, type Settings } from './db';
 
 const APP = 'fuerza';
-const FORMAT_VERSION = 1;
+const FORMAT_VERSION = 2; // 2: añade las medidas corporales con fecha
 const MAX_IMPORT_BYTES = 100 * 1024 * 1024;
 
-const TABLES = ['customExercises', 'routines', 'sessions', 'setLogs', 'bodyweight', 'cardio', 'settings'] as const;
+const TABLES = ['customExercises', 'routines', 'sessions', 'setLogs', 'bodyweight', 'measurements', 'cardio', 'settings'] as const;
 type TableName = (typeof TABLES)[number];
 
 interface BackupFile {
@@ -110,13 +111,23 @@ export async function restoreBackup(data: Record<TableName, Record<string, unkno
     ...c,
     photo: typeof c.photo === 'string' ? dataUrlToBlob(c.photo) : undefined,
   }));
-  const settings = data.settings.filter((s) => s.key === 'app').map((s) => ({ ...DEFAULT_SETTINGS, ...s, key: 'app' }));
+  const settings = data.settings.filter((s) => s.key === 'app').map((s) => ({ ...DEFAULT_SETTINGS, ...s, key: 'app' }) as Settings);
+
+  // Respaldos antiguos: las medidas venían en el perfil, sin fecha.
+  const measurements = [...data.measurements];
+  for (const s of settings) {
+    const { profile, values } = splitLegacyProfile(s.profile);
+    s.profile = profile;
+    if (measurements.length === 0 && Object.keys(values).length > 0)
+      measurements.push({ id: newId(), date: Date.now(), values });
+  }
 
   await db.transaction('rw', TABLES.map((t) => db.table(t)), async () => {
     for (const t of TABLES) await db.table(t).clear();
     await db.customExercises.bulkPut(custom as never[]);
     for (const t of ['routines', 'sessions', 'setLogs', 'bodyweight', 'cardio'] as const)
       await db.table(t).bulkPut(data[t]);
-    await db.settings.bulkPut(settings as never[]);
+    await db.measurements.bulkPut(measurements as never[]);
+    await db.settings.bulkPut(settings);
   });
 }

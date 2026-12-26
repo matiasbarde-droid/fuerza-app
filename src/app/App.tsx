@@ -28,7 +28,7 @@ const ExerciseProgressListPage = lazy(() =>
 const ExerciseProgressPage = lazy(() =>
   import('../features/progress/ExerciseProgressPages').then((m) => ({ default: m.ExerciseProgressPage })),
 );
-const BodyWeightPage = lazy(() => import('../features/progress/LogPages').then((m) => ({ default: m.BodyWeightPage })));
+const BodyPage = lazy(() => import('../features/progress/BodyPage'));
 const CardioPage = lazy(() => import('../features/progress/LogPages').then((m) => ({ default: m.CardioPage })));
 
 export default function App() {
@@ -90,7 +90,8 @@ export default function App() {
             <Route path="/progreso/sesion/:id" element={<SessionDetailPage />} />
             <Route path="/progreso/ejercicios" element={<ExerciseProgressListPage />} />
             <Route path="/progreso/ejercicios/:id" element={<ExerciseProgressPage />} />
-            <Route path="/progreso/peso" element={<BodyWeightPage />} />
+            <Route path="/progreso/cuerpo" element={<BodyPage />} />
+            <Route path="/progreso/peso" element={<Navigate to="/progreso/cuerpo" replace />} />
             <Route path="/progreso/cardio" element={<CardioPage />} />
 
             <Route path="/ajustes" element={<SettingsPage />} />
